@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- כותרת הקובץ עודכנה לבקשת המשתמש -->
+    <title>תרגול מ-DNA ועד לחלבון</title>
+    <!-- טעינת Tailwind CSS לסטיילינג מהיר ומעוצב -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* הגדרות כלליות וגופן */
+        @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700;900&display=swap');
+        body {
+            font-family: 'Heebo', sans-serif;
+            background-color: #eef2ff; /* רקע כחול בהיר מאוד (Indigo-50) */
+        }
+        .container-card {
+            background-color: #ffffff;
+            box-shadow: 0 15px 30px -10px rgba(76, 81, 191, 0.2), 0 0 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease-in-out;
+        }
+        .container-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px -10px rgba(76, 81, 191, 0.3);
+        }
+        .header-bg {
+            background: linear-gradient(135deg, #6b46c1 0%, #4c51bf 100%); /* סגול-כחול עמוק */
+        }
+        .nav-button-active {
+            background-color: #4c51bf; /* כחול כהה */
+            color: white;
+            box-shadow: 4px 8px -2px rgba(76, 81, 191, 0.4);
+        }
+        .quiz-button {
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .quiz-button:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+        }
+        
+        /* סטיילינג משופר לטבלת הקודונים (כפי שהיה בגרסה שאהבת) */
+        .codon-table-container {
+            overflow-x: auto;
+            max-width: 100%;
+        }
+        .codon-table {
+            min-width: 700px; /* רוחב מינימלי להבטחת מקום לכל העמודות */
+            border-collapse: separate;
+            border-spacing: 1px; /* רווח קטן בין התאים */
+            text-align: center;
+        }
+        .codon-table th {
+            background-color: #312e81; /* Indigo-900 */
+            color: white;
+            padding: 8px 4px;
+            font-size: 0.9rem;
+        }
+        .codon-cell {
+            background-color: #f7f9fd;
+            border: 1px solid #d1d5db;
+            padding: 4px;
+            font-size: 0.75rem;
+            line-height: 1.1;
+            font-weight: 500;
+        }
+        .codon-base1, .codon-base3 {
+            background-color: #ede9fe; /* Violet/Purple Lighter */
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+        .stop-codon {
+            background-color: #fecaca; /* Red-200 */
+        }
+        .start-codon {
+            background-color: #a7f3d0; /* Green-200 */
+        }
+    </style>
+    <script>
+        // *** מערך השאלות המקורי עם שאלה 28 המתוקנת נשמר ***
+        const questions = [
+            // שאלה 1
+            {
+                q: "מהו התהליך שבו מולקולת DNA כפולה נפתחת וכל גדיל משמש תבנית ליצירת גדיל משלים חדש?",
+                options: ["תרגום (Translation)", "שעתוק (Transcription)", "שכפול (Replication)", "היפוך"],
+                answer: "שכפול (Replication)",
+                hint: "תהליך זה מתרחש לפני חלוקת התא כדי להבטיח שלכל תא בת יהיה סט שלם של חומר גנטי."
+            },
+            // שאלה 2
+            {
+                q: "מיהו האנזים העיקרי האחראי ליצירת מולקולת RNA על בסיס גדיל DNA?",
+                options: ["DNA פולימראז", "RNA פולימראז", "ליגאז", "הליקאז"],
+                answer: "RNA פולימראז",
+                hint: "אנזים זה עובד רק במהלך תהליך השעתוק."
+            },
+            // שאלה 3
+            {
+                q: "מהו הסדר הנכון המייצג את ה'דוגמה המרכזית של הביולוגיה המולקולרית' (תהליך יצירת חלבון)?",
+                options: [
+                    "מ-RNA שעתוק ל-DNA, ומ-DNA תרגום לחלבון.", 
+                    "מ-DNA תרגום ל-RNA, ומ-RNA שעתוק לחלבון.", 
+                    "מ-DNA שעתוק ל-RNA, ומ-RNA תרגום לחלבון.", // CORRECT ANSWER
+                    "חלבון ← DNA ← RNA"
+                ],
+                answer: "מ-DNA שעתוק ל-RNA, ומ-RNA תרגום לחלבון.",
+                hint: "התהליך כולל שני שלבים עיקריים: העתקת המידע (שעתוק) ויצירת התוצר הסופי (תרגום)."
+            },
+            // שאלה 4
+            {
+                q: "מהם שלושת המרכיבים של נוקלאוטיד?",
+                options: ["חומצת אמינו, קבוצת פוספט, ובסיס חנקני", "סוכר, שומן, ופחמימה", "סוכר, קבוצת פוספט, ובסיס חנקני", "חלבון, שומן, ו-DNA"],
+                answer: "סוכר, קבוצת פוספט, ובסיס חנקני",
+                hint: "הנוקלאוטיד הוא יחידת המבנה של DNA ו-RNA. ב-DNA הסוכר הוא דאוקסיריבוז."
+            },
+            // שאלה 5
+            {
+                q: "איזה בסיס חנקני נמצא ב-RNA אך לא ב-DNA?",
+                options: ["אדנין (A)", "תימין (T)", "גואנין (G)", "אורציל (U)"],
+                answer: "אורציל (U)",
+                hint: "ב-RNA, בסיס זה מחליף את התימין (T) ומשתתף בזיווג בסיסים עם אדנין (A)."
+            },
+            // שאלה 6
+            {
+                q: "מהו קודון?",
+                options: ["מקטע DNA ארוך המקודד לגן שלם", "שלושה נוקלאוטידים רצופים במולקולת RNA", "קבוצת פוספט וסוכר", "חומצת אמינו בודדת"],
+                answer: "שלושה נוקלאוטידים רצופים במולקולת RNA",
+                hint: "הקודונים הם ה'מילים' בצופן הגנטי, שכל אחת מהן מקודדת לחומצת אמינו ספציפית."
+            },
+            // שאלה 7
+            {
+                q: "מהו האברון שבו מתרחש תהליך התרגום (Translation)?",
+                options: ["מיטוכונדריה", "גרעין התא", "ריבוזום", "ממברנת התא"],
+                answer: "ריבוזום",
+                hint: "הריבוזום הוא 'בית החרושת' לחלבונים בתא."
+            },
+            // שאלה 8
+            {
+                q: "כמה קודונים שונים קיימים בצופן הגנטי (כולל קודוני סיום)?",
+                options: ["20", "4", "64", "3"],
+                answer: "64",
+                hint: "מכיוון שיש 4 בסיסים וכל קודון מורכב מ-3 בסיסים (4x4x4)."
+            },
+            // שאלה 9
+            {
+                q: "כמה חומצות אמינו מקודדות על ידי הצופן הגנטי (לא כולל קודון התחלה וסיום)?",
+                options: ["61", "20", "64", "3"],
+                answer: "20",
+                hint: "יש 64 קודונים סך הכל, אך רק 20 חומצות אמינו שונות מקודדות על ידם. רוב חומצות האמינו מקודדות על ידי יותר מקודון אחד."
+            },
+            // שאלה 10
+            {
+                q: "מהו קודון הפתיחה (Start Codon) הנפוץ ביותר, והחומצה האמינית שהוא מקודד?",
+                options: ["UAA - סרין", "AUG - מתיונין", "UGA - טריפטופן", "GGC - גליצין"],
+                answer: "AUG - מתיונין",
+                hint: "הקודון הזה מסמן את תחילת התרגום בחלבונים רבים."
+            },
+            // שאלה 11
+            {
+                q: "מהם שלושת קודוני הסיום (Stop Codons)?",
+                options: ["UAU, UAC, UGG", "AUG, GUG, UUG", "UAA, UAG, UGA", "AAA, CCC, GGG"],
+                answer: "UAA, UAG, UGA",
+                hint: "קודונים אלו אינם מקודדים לאף חומצת אמינו ומסמנים את סוף התרגום."
+            },
+            // שאלה 12
+            {
+                q: "מהו תפקידה העיקרי של מולקולת ה-tRNA?",
+                options: ["ליצור עותק של ה-DNA", "ליזום את תהליך השעתוק", "להעביר חומצות אמינו לריבוזום", "להתפרק לחומצות אמינו"],
+                answer: "להעביר חומצות אמינו לריבוזום",
+                hint: "ה-tRNA משמש כ'מתורגמן' בין הקודון לבין חומצת האמינו המתאימה."
+            },
+            // שאלה 13
+            {
+                q: "היכן נמצאות חומצות אמינו בריכוז גבוה יותר בתא?",
+                options: ["בגרעין התא", "מחוץ לתא", "בציטופלסמה", "במיטוכונדריה"],
+                answer: "בציטופלסמה",
+                hint: "חומצות אמינו הן אבני הבניין המרכזיות לחלבונים והן מועברות לריבוזום הנמצא בציטופלסמה."
+            },
+            // שאלה 14
+            {
+                q: "איזה סוג של RNA מהווה חלק מרכזי בבניית הריבוזום?",
+                options: ["mRNA (שליח)", "tRNA (מוביל)", "rRNA (ריבוזומלי)", "snRNA (גרעיני קטן)"],
+                answer: "rRNA (ריבוזומלי)",
+                hint: "הריבוזומים הם קומפלקסים של חלבון ו-rRNA."
+            },
+            // שאלה 15
+            {
+                q: "מהו המונח המדויק לשינוי ברצף הנוקלאוטידים של ה-DNA?",
+                options: ["הכפלה", "מוטציה", "גנום", "אבולוציה"],
+                answer: "מוטציה",
+                hint: "מוטציה יכולה להיות שינוי קטן בנוקלאוטיד בודד או שינוי גדול יותר."
+            },
+            // שאלה 16
+            {
+                q: "מהם הגורמים העיקריים למוטציות?",
+                options: ["חשיפה לקרינת רנטגן או UV", "חומרים כימיים (מוטגנים)", "עליה בטמפרטורה שגורמת לפירוק ה-DNA.", "כל התשובות נכונות"],
+                answer: "כל התשובות נכונות",
+                hint: "גורמים סביבתיים וטעויות שכפול יכולים כולם לגרום לשינויים ב-DNA."
+            },
+            // שאלה 17
+            {
+                q: "מהי מטרתו של תהליך השעתוק?",
+                options: ["בניית חלבון", "הכפלת DNA", "יצירת מולקולת mRNA", "פירוק חומצות אמינו"],
+                answer: "יצירת מולקולת mRNA",
+                hint: "השעתוק מעביר את המידע מה-DNA למולקולת RNA שליח (mRNA)."
+            },
+            // שאלה 18
+            {
+                q: "היכן מתרחש תהליך השעתוק בתאים איקריוטיים (בעלי גרעין)?",
+                options: ["בציטופלסמה", "בריבוזום", "בגרעין התא", "במיטוכונדריה"],
+                answer: "בגרעין התא",
+                hint: "בשלב זה, ה-DNA נמצא בתוך גרעין התא, שם מתבצע השעתוק."
+            },
+            // שאלה 19
+            {
+                q: "אם גדיל DNA מכיל את הרצף A-T-G-C, מהו הרצף המשלים שלו?",
+                options: ["A-T-G-C", "T-A-C-G", "G-C-T-A", "C-G-A-T"],
+                answer: "T-A-C-G",
+                hint: "זכור ש-A משלים ל-T ו-G משלים ל-C. אין צורך להתייחס לכיווניות."
+            },
+            // שאלה 20
+            {
+                q: "היכן נמצאים האנטי-קודונים (Anti-codons)?",
+                options: ["על מולקולת ה-mRNA", "על מולקולת ה-rRNA", "על מולקולת ה-tRNA", "על ה-DNA"],
+                answer: "על מולקולת ה-tRNA",
+                hint: "האנטי-קודון הוא רצף בן 3 נוקלאוטידים המשלים לקודון ומאפשר את התאמת ה-tRNA לקודון ב-mRNA."
+            },
+            // שאלה 21
+            {
+                q: "אם גדיל ה-DNA המקודד הוא ATG, מה יהיה רצף ה-mRNA?",
+                options: ["TAC", "UAC", "AUG", "UAG"],
+                answer: "AUG",
+                hint: "הגדיל המקודד הוא זהה לרצף ה-mRNA שנוצר (רק T מוחלף ב-U)."
+            },
+            // שאלה 22
+            {
+                q: "מוטציה נקודתית של החלפת נוקלאוטיד יחיד ב-DNA, אשר אינה משפיעה על סוג חומצת האמינו המקודדת בשרשרת החלבון, היא:",
+                options: [
+                    "מוטציה הגורמת לסיום מוקדם של יצירת החלבון.", 
+                    "מוטציה שאינה משנה את חומצת האמינו המקודדת.", 
+                    "מוטציה הגורמת להחלפת חומצת אמינו אחת באחרת.", 
+                    "מוטציה הגורמת לשינוי במסגרת הקריאה של כל הגן."
+                ],
+                answer: "מוטציה שאינה משנה את חומצת האמינו המקודדת.",
+                hint: "בשל הצופן הגנטי המנוון (מספר קודונים מקודדים לאותה חומצת אמינו), שינוי בנוקלאוטיד בודד לא תמיד גורם לשינוי בתוצר החלבון. מוטציה זו נקראת 'מוטציה שקטה'."
+            },
+            // שאלה 23
+            {
+                q: "מהי המשמעות של מוטציית הוספה או השמטה של נוקלאוטיד בודד בגן מקודד?",
+                options: ["החלפת חומצת אמינו יחידה", "שינוי במסגרת הקריאה של כל הקודונים הבאים אחריה", "עצירת התרגום באופן מיידי", "אין שינוי כלל"],
+                answer: "שינוי במסגרת הקריאה של כל הקודונים הבאים אחריה",
+                hint: "ההוספה/השמטה גורמת ל'הסטה' של כל מערכת הקריאה של הקודונים הבאים."
+            },
+            // שאלה 24
+            {
+                q: "מה תהיה ההשפעה של הוספת 3 נוקלאוטידים לקטע מקודד בתוך גן?",
+                options: ["שינוי במסגרת הקריאה של כל הקודונים הבאים", "עצירת התרגום באופן מיידי", "תוביל להוספת חומצת אמינו יחידה ללא שינוי ברצף הקודונים בהמשך", "הסרת חומצת אמינו יחידה"],
+                answer: "תוביל להוספת חומצת אמינו יחידה ללא שינוי ברצף הקודונים בהמשך",
+                hint: "מכיוון שהקודון הוא שלשת נוקלאוטידים, הוספת שלשה שלמה משמרת את מסגרת הקריאה להמשך."
+            },
+            // שאלה 25 
+            {
+                q: "מהו תהליך השעתוק (Transcription)?",
+                options: ["בניית DNA חדש על בסיס DNA ישן", "יצירת מולקולת RNA תבנית לפי גדיל DNA", "יצירת חלבון על בסיס רצף RNA", "תהליך האריזה של ה-DNA לכרומוזומים"],
+                answer: "יצירת מולקולת RNA תבנית לפי גדיל DNA",
+                hint: "זהו השלב הראשון בביטוי גנים, בו המידע הגנטי מועתק."
+            },
+            // שאלה 26
+            {
+                q: "רצף גדיל התבנית של ה-DNA הוא TACGACT. מהו רצף ה-mRNA שייווצר ממנו?",
+                options: ["UACGACT", "AUGCTGA", "ATGCUGA", "TACGACT"],
+                answer: "AUGCTGA",
+                hint: "ה-mRNA משלים לרצף התבניתי של ה-DNA. יש להשתמש בכללי זיווג הבסיסים (A משלים ל-U, T משלים ל-A, C משלים ל-G)."
+            },
+            // שאלה 27
+            {
+                q: "מהו הגורם העיקרי שמבדיל בין תא עצב לתא שריר באותו אורגניזם?",
+                options: ["רצף ה-DNA שלהם", "כמות ה-tRNA", "סוג הגנים המבוטאים (דפוסי ביטוי גנים)", "סוג הסוכר בנוקלאוטידים"],
+                answer: "סוג הגנים המבוטאים (דפוסי ביטוי גנים)",
+                hint: "לכל תאי הגוף (כמעט) יש את אותו DNA, אך הם מבטאים גנים שונים."
+            },
+            // שאלה 28 (השאלה המתוקנת שאהבת)
+            {
+                q: "נתון רצף חומצות האמינו: **מתיונין (Met) - גליצין (Gly) - ליזין (Lys)**. בהתאם לטבלת הקודונים, איזה רצף mRNA **אפשרי** מקודד לרצף זה?",
+                options: [
+                    "AUG GGC AAA", 
+                    "UAC CCG UUU", 
+                    "AUG CCC UAG", 
+                    "UAG GCA AAG"
+                ],
+                answer: "AUG GGC AAA",
+                hint: "הקודון הראשון הוא קודון הפתיחה (AUG). לאחר מכן, השתמש בטבלת הקודונים (שמוצגת למעלה) כדי לוודא שכל קודון מקודד לחומצת האמינו הנכונה."
+            },
+            // שאלה 29
+            {
+                q: "מוטציית הוספה או השמטה של נוקלאוטיד יחיד ב-DNA גורמת לשינוי:",
+                options: ["אורך ה-DNA הכולל", "בכמות ה-tRNA המיוצרת", "בסדר חומצות האמינו החל מנקודת המוטציה", "רק במוטציה שקטה"],
+                answer: "בסדר חומצות האמינו החל מנקודת המוטציה",
+                hint: "זוהי מוטציה חמורה כי היא משפיעה על כל רצף התרגום בהמשך."
+            },
+            // שאלה 30
+            {
+                q: "מהו ההבדל העיקרי בין DNA ל-RNA?",
+                options: ["DNA הוא חד גדילי ו-RNA הוא דו גדילי", "הסוכר ב-DNA הוא ריבוז וב-RNA הוא דאוקסיריבוז", "DNA מכיל תימין ואילו RNA מכיל אורציל", "DNA משתתף בשעתוק ו-RNA בשכפול"],
+                answer: "DNA מכיל תימין ואילו RNA מכיל אורציל",
+                hint: "בנוסף, ה-DNA הוא דו-גדילי וה-RNA הוא חד-גדילי, וסוגי הסוכרים שונים."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = Array(questions.length).fill(null);
+        let quizState = Array(questions.length).fill('unanswered'); // 'unanswered', 'incorrect' (retry mode), 'correct' (locked)
+
+        // מפת הקודונים המלאה (לצורך יצירת הטבלה)
+        const codonMap = {
+            'UUU': 'Phe (F)', 'UUC': 'Phe (F)', 'UUA': 'Leu (L)', 'UUG': 'Leu (L)',
+            'UCU': 'Ser (S)', 'UCC': 'Ser (S)', 'UCA': 'Ser (S)', 'UCG': 'Ser (S)',
+            'UAU': 'Tyr (Y)', 'UAC': 'Tyr (Y)', 'UAA': 'STOP', 'UAG': 'STOP',
+            'UGU': 'Cys (C)', 'UGC': 'Cys (C)', 'UGA': 'STOP', 'UGG': 'Trp (W)',
+            'CUU': 'Leu (L)', 'CUC': 'Leu (L)', 'CUA': 'Leu (L)', 'CUG': 'Leu (L)',
+            'CCU': 'Pro (P)', 'CCC': 'Pro (P)', 'CCA': 'Pro (P)', 'CCG': 'Pro (P)',
+            'CAU': 'His (H)', 'CAC': 'His (H)', 'CAA': 'Gln (Q)', 'CAG': 'Gln (Q)',
+            'CGU': 'Arg (R)', 'CGC': 'Arg (R)', 'CGA': 'Arg (R)', 'CGG': 'Arg (R)',
+            'AUU': 'Ile (I)', 'AUC': 'Ile (I)', 'AUA': 'Ile (I)', 'AUG': 'Met (M) START',
+            'ACU': 'Thr (T)', 'ACC': 'Thr (T)', 'ACA': 'Thr (T)', 'ACG': 'Thr (T)',
+            'AAU': 'Asn (N)', 'AAC': 'Asn (N)', 'AAA': 'Lys (K)', 'AAG': 'Lys (K)',
+            'AGU': 'Ser (S)', 'AGC': 'Ser (S)', 'AGA': 'Arg (R)', 'AGG': 'Arg (R)',
+            'GUU': 'Val (V)', 'GUC': 'Val (V)', 'GUA': 'Val (V)', 'GUG': 'Val (V)',
+            'GCU': 'Ala (A)', 'GCC': 'Ala (A)', 'GCA': 'Ala (A)', 'GCG': 'Ala (A)',
+            'GAU': 'Asp (D)', 'GAC': 'Asp (D)', 'GAA': 'Glu (E)', 'GAG': 'Glu (E)',
+            'GGU': 'Gly (G)', 'GGC': 'Gly (G)', 'GGA': 'Gly (G)', 'GGG': 'Gly (G)',
+        };
+
+        function initQuiz() {
+            displayQuestion();
+            updateNavigation();
+        }
+
+        function displayQuestion() {
+            const qData = questions[currentQuestionIndex];
+            const isLocked = quizState[currentQuestionIndex] === 'correct';
+
+            const optionsHtml = qData.options.map((option, index) => {
+                const isSelected = userAnswers[currentQuestionIndex] === option;
+                let bgColor = 'bg-gray-100 hover:bg-gray-200 border-gray-300';
+                let iconHtml = '';
+
+                if (isLocked) {
+                    // 1. Question is locked (completed correctly on first try OR after retry)
+                    if (option === qData.answer) {
+                        // הפיכת התשובה הנכונה לירוקה ומסומנת
+                        bgColor = 'bg-green-100 border-green-500 shadow-md ring-2 ring-green-300';
+                        iconHtml = '<span class="text-green-600 font-extrabold text-xl">✔</span>';
+                    } else if (isSelected) {
+                        // אם התלמיד בחר תשובה לא נכונה כבחירה אחרונה
+                        bgColor = 'bg-red-100 border-red-500 shadow-md ring-2 ring-red-300';
+                        iconHtml = '<span class="text-red-600 font-extrabold text-xl">❌</span>';
+                    }
+                } else if (quizState[currentQuestionIndex] === 'incorrect') {
+                    // 2. Retry Mode: Show first wrong answer highlight and enable buttons
+                    if (isSelected) {
+                        // הדגשת הבחירה השגויה הראשונה ברמז לא-סופי (אדום בהיר)
+                        bgColor = 'bg-red-50 border-red-300 shadow-md ring-2 ring-red-200';
+                    } else {
+                         // כאשר ברטריי מוד, רק הבחירה השגויה הראשונה מודגשת, השאר אפור
+                         bgColor = 'bg-gray-100 hover:bg-gray-200 border-gray-300';
+                    }
+                } else if (isSelected) {
+                    // 3. First attempt, selected but not yet submitted
+                    bgColor = 'bg-purple-100 border-purple-500 shadow-md';
+                }
+
+                // FIX: Pass the index instead of the string option to handleAnswer
+                return `
+                    <button
+                        id="option-${index}"
+                        onclick='handleAnswer(${index})'
+                        class="quiz-button w-full text-right p-4 my-3 border-2 ${bgColor} rounded-xl flex justify-between items-center text-gray-700 disabled:opacity-70 disabled:cursor-not-allowed text-lg"
+                        ${isLocked ? 'disabled' : ''} <!-- רק כשהשאלה נעולה היא לא ניתנת ללחיצה -->
+                    >
+                        <span>${option}</span>
+                        ${iconHtml}
+                    </button>
+                `;
+            }).join('');
+
+            // הצגת השאלה
+            const questionContainer = document.getElementById('question-container');
+            questionContainer.innerHTML = `
+                <div class="mb-6 border-b pb-4">
+                    <h2 class="text-2xl font-extrabold text-gray-800">שאלה ${currentQuestionIndex + 1} מתוך ${questions.length}</h2>
+                    <p class="mt-4 text-xl text-gray-700">${qData.q}</p>
+                </div>
+                <div>${optionsHtml}</div>
+            `;
+
+            // הצגת משוב
+            const feedbackContainer = document.getElementById('feedback-container');
+            feedbackContainer.innerHTML = '';
+            
+            if (isLocked) {
+                // השאלה ננעלה - הצגת המצב הסופי
+                const isUserCorrect = userAnswers[currentQuestionIndex] === qData.answer;
+                
+                if (isUserCorrect) {
+                    feedbackContainer.innerHTML = `
+                        <div class="mt-6 p-4 border-r-4 border-green-500 bg-green-50 rounded-lg text-right shadow-inner">
+                            <p class="font-extrabold text-green-700 text-lg">✅ כל הכבוד! תשובה נכונה.</p>
+                        </div>
+                    `;
+                } else {
+                    feedbackContainer.innerHTML = `
+                        <div class="mt-6 p-4 border-r-4 border-red-500 bg-red-50 rounded-lg text-right shadow-inner">
+                            <p class="font-extrabold text-red-700 text-lg">❌ סיום: התשובה שגויה.</p>
+                            <p class="mt-2 text-red-600">התשובה הנכונה סומנה בירוק למעלה. ניתן להמשיך לשאלה הבאה.</p>
+                        </div>
+                    `;
+                }
+
+            } else if (quizState[currentQuestionIndex] === 'incorrect') {
+                // מצב ניסיון חוזר - הצגת רמז
+                feedbackContainer.innerHTML = `
+                    <div class="mt-6 p-4 border-r-4 border-purple-500 bg-purple-50 rounded-lg text-right shadow-inner">
+                        <p class="font-bold text-purple-700 text-lg">💡 רמז:</p>
+                        <p class="mt-2 text-purple-600">${qData.hint}</p>
+                        <p class="mt-3 font-extrabold text-gray-800">אנא נסה שוב עכשיו!</p>
+                    </div>
+                `;
+            }
+
+            checkCompletion();
+        }
+
+        // FIX: The function now receives the index of the selected option
+        function handleAnswer(selectedIndex) {
+            const qData = questions[currentQuestionIndex];
+            const selectedOption = qData.options[selectedIndex]; // Get the option string safely
+            const isCorrect = selectedOption === qData.answer;
+
+            if (quizState[currentQuestionIndex] === 'unanswered') {
+                // --- 1. ניסיון ראשון ---
+                userAnswers[currentQuestionIndex] = selectedOption; // הקלטת הבחירה להדגשה
+
+                if (isCorrect) {
+                    quizState[currentQuestionIndex] = 'correct'; // נכון, נועלים
+                } else {
+                    quizState[currentQuestionIndex] = 'incorrect'; // לא נכון, מציגים רמז ומאפשרים ניסיון נוסף
+                }
+
+            } else if (quizState[currentQuestionIndex] === 'incorrect') {
+                // --- 2. ניסיון שני לאחר הרמז ---
+                userAnswers[currentQuestionIndex] = selectedOption; // דריסת הבחירה הראשונה בבחירה הסופית
+                
+                // נועלים את השאלה לאחר ניסיון שני, בלי קשר לתוצאה, כדי להציג את הפתרון הסופי
+                quizState[currentQuestionIndex] = 'correct'; 
+            }
+            
+            displayQuestion();
+            updateNavigation();
+        }
+
+        function navigate(direction) {
+            if (direction === 'next' && currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+            } else if (direction === 'prev' && currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+            }
+            displayQuestion();
+            updateNavigation();
+            document.getElementById('quiz-area').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function goToQuestion(index) {
+            currentQuestionIndex = index;
+            displayQuestion();
+            updateNavigation();
+            document.getElementById('quiz-area').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateNavigation() {
+            // כפתורי ניווט רגילים
+            document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+            document.getElementById('next-btn').disabled = currentQuestionIndex === questions.length - 1;
+
+            // סרגל ניווט מהיר
+            const quickNav = document.getElementById('quick-nav');
+            quickNav.innerHTML = questions.map((_, index) => {
+                let statusClass = 'bg-gray-400 hover:bg-gray-500';
+                if (index === currentQuestionIndex) {
+                    statusClass = 'nav-button-active ring-4 ring-purple-300';
+                } else if (quizState[index] === 'correct') {
+                    // נעול (correct/incorrect final attempt)
+                    const isFinalCorrect = userAnswers[index] === questions[index].answer;
+                    statusClass = isFinalCorrect ? 'bg-green-500 hover:bg-green-600' : 'bg-red-500 hover:bg-red-600';
+                } else if (quizState[index] === 'incorrect') {
+                    // במצב רמז/ניסיון חוזר
+                    statusClass = 'bg-purple-500 hover:bg-purple-600';
+                }
+
+                return `
+                    <button onclick="goToQuestion(${index})" 
+                            class="w-10 h-10 rounded-full text-white text-md font-extrabold ${statusClass} transition duration-150 ease-in-out shadow-lg">
+                        ${index + 1}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function checkCompletion() {
+            // השלמה מוגדרת כאשר כל השאלות עברו למצב 'correct' (כלומר ננעלו)
+            const completed = quizState.every(status => status === 'correct');
+            const completionMessage = document.getElementById('completion-message');
+
+            if (completed) {
+                // הוספת הודעת סיום חגיגית (מותאם לבקשת המשתמש)
+                completionMessage.innerHTML = `
+                    <div class="p-10 mt-10 text-center bg-blue-100 border-4 border-blue-500 rounded-2xl shadow-2xl">
+                        <h3 class="text-4xl font-black text-blue-800 mb-4">🎉 כל הכבוד! 🎉</h3>
+                        <p class="text-2xl font-bold text-blue-700">סיימת את התרגול בהצלחה!</p> 
+                    </div>
+                `;
+            } else {
+                completionMessage.innerHTML = '';
+            }
+        }
+
+        /**
+         * יוצר ומציג את טבלת הקודונים במבנה 4x4 סטנדרטי.
+         */
+        function generateCodonTable() {
+            const container = document.getElementById('codon-table-container');
+
+            if (!container) {
+                console.error("שגיאה: אלמנט המכולה של טבלת הקודונים לא נמצא.");
+                return;
+            }
+
+            const bases = ['U', 'C', 'A', 'G'];
+            
+            // יצירת מבנה הטבלה הסטנדרטי
+            let html = `
+                <table class="codon-table mx-auto bg-white shadow-xl rounded-lg text-sm border-collapse">
+                    <thead>
+                        <tr>
+                            <th class="p-2 border border-white bg-purple-800 text-white rounded-tr-lg" colspan="17">טבלת הקודונים</th>
+                        </tr>
+                        <tr class="bg-indigo-700 text-white text-base">
+                            <th class="p-2 border border-white" rowspan="2">בסיס 1</th>
+                            <th class="p-2 border border-white" colspan="4">בסיס 2</th>
+                            <th class="p-2 border border-white" rowspan="2">בסיס 3</th>
+                        </tr>
+                        <tr class="bg-indigo-600 text-white text-sm">
+                            ${bases.map(base => `<th class="p-1 border border-white">${base}</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            // לולאה על 4 השורות הראשיות (בסיס 1)
+            bases.forEach((base1) => {
+                // לולאה על 4 תתי-השורות בתוך כל שורה ראשית (בסיס 3)
+                bases.forEach((base3, base3Index) => {
+                    
+                    html += `<tr class="border-t border-gray-100">`;
+
+                    // 1. עמודת בסיס 1 (רוחב שורה 4, רק באיטרציה הראשונה של בסיס 3)
+                    if (base3Index === 0) {
+                        html += `<td class="codon-base1 text-base p-2 border border-gray-300" rowspan="4">${base1}</td>`;
+                    }
+                    
+                    // 2. 4 תאי קודון/חומצת אמינו (אחד עבור כל בסיס 2)
+                    bases.forEach(base2 => {
+                        const codon = base1 + base2 + base3;
+                        const aminoAcid = codonMap[codon] || '???';
+                        
+                        let classes = 'p-2 border border-gray-300 font-mono';
+                        
+                        // קביעת צבעים לקודוני התחלה/סיום
+                        if (aminoAcid.includes('STOP')) {
+                            classes += ' stop-codon text-red-700 font-bold';
+                        } else if (codon === 'AUG') {
+                            classes += ' start-codon text-green-700 font-bold';
+                        } else {
+                            classes += ' text-gray-700';
+                        }
+                        
+                        // הצגת הקודון והשם המקוצר של חומצת האמינו
+                        html += `<td class="${classes}">
+                                    <span class="text-xs">${codon}</span><br>
+                                    <span class="text-sm font-semibold">${aminoAcid.replace(/\s\(.*\)/, '').replace(' START', '')}</span>
+                                </td>`;
+                    });
+                    
+                    // 3. עמודת בסיס 3 (חוזר על עצמו לכל תת-שורה)
+                    html += `<td class="codon-base3 p-1 border border-gray-300">${base3}</td>`;
+                    
+                    html += `</tr>`;
+                });
+            });
+
+            html += `
+                    </tbody>
+                </table>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // אתחול כאשר הדף נטען
+        window.onload = function() {
+            generateCodonTable(); 
+            initQuiz();
+        };
+
+    </script>
+</head>
+<body class="p-4 sm:p-8">
+
+    <!-- כותרת ראשית ורקע -->
+    <header class="header-bg p-6 sm:p-8 rounded-xl text-white mb-8 shadow-2xl">
+        <!-- כותרת התרגול עודכנה לבקשת המשתמש -->
+        <h1 class="text-3xl sm:text-4xl font-black text-center">🧬 תרגול מ-DNA ועד לחלבון 🔬</h1>
+        <p class="mt-2 text-center text-lg font-light">30 שאלות עם רמזים לשיפור הלמידה</p>
+    </header>
+
+    <!-- טבלת קידוד (משופרת, בראש העמוד) -->
+    <div class="container-card p-4 sm:p-6 mb-8 rounded-xl border-4 border-purple-500">
+        <h2 class="text-2xl font-extrabולד text-gray-800 text-center mb-4">טבלת הקודונים (The Genetic Code)</h2>
+        <div id="codon-table-container" class="codon-table-container">
+            <!-- הטבלה תיווצר ותיכנס לכאן על ידי JavaScript -->
+        </div>
+        <p class="mt-4 text-center text-sm text-gray-600">הערה: STOP מסמן קודון סיום, START מסמן קודון פתיחה (מתיונין).</p>
+    </div>
+    
+    <!-- אזור הניווט המהיר (שמירה על מבנה) -->
+    <div class="sticky top-0 bg-white p-4 mb-6 rounded-xl shadow-xl z-10 border border-purple-200">
+        <h3 class="text-xl font-extrabולד text-gray-800 mb-3 text-center">ניווט מהיר (30 שאלות)</h3>
+        <div id="quick-nav" class="flex flex-wrap justify-center gap-2 sm:gap-3">
+            <!-- כפתורי הניווט יוכנסו כאן על ידי JavaScript -->
+        </div>
+    </div>
+
+    <!-- אזור השאלות הראשי -->
+    <main id="quiz-area" class="max-w-4xl mx-auto">
+        <div class="container-card p-6 sm:p-8 rounded-xl border-t-8 border-blue-500">
+            <!-- מיכל השאלה והתשובות -->
+            <div id="question-container">
+                <!-- השאלה והאפשרויות יוצגו כאן -->
+            </div>
+            
+            <!-- מיכל משוב ורמז -->
+            <div id="feedback-container">
+                <!-- המשוב והרמז יוצגו כאן -->
+            </div>
+        </div>
+        
+        <!-- כפתורי ניווט קדימה/אחורה -->
+        <div class="flex justify-between mt-8">
+            <button id="prev-btn" onclick="navigate('prev')" class="quiz-button bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-full shadow-lg text-lg" disabled>
+                ← שאלה קודמת
+            </button>
+            <button id="next-btn" onclick="navigate('next')" class="quiz-button bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-full shadow-lg text-lg">
+                שאלה הבאה →
+            </button>
+        </div>
+
+        <!-- הודעת סיום -->
+        <div id="completion-message" class="mb-10">
+            <!-- הודעת הסיום תוצג כאן -->
+        </div>
+    </main>
+
+</body>
+</html>
