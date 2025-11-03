@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- כותרת הקובץ עודכנה לבקשת המשתמש -->
-    <title>תרגול מ-DNA ועד לחלבון</title>
+    <title>תרגול DNA וחלבון - קוד סופי</title>
     <!-- טעינת Tailwind CSS לסטיילינג מהיר ומעוצב -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -40,7 +40,7 @@
             transform: translateY(-1px);
         }
         
-        /* סטיילינג משופר לטבלת הקודונים (כפי שהיה בגרסה שאהבת) */
+        /* סטיילינג משופר לטבלת הקודונים */
         .codon-table-container {
             overflow-x: auto;
             max-width: 100%;
@@ -78,7 +78,6 @@
         }
     </style>
     <script>
-        // *** מערך השאלות המקורי עם שאלה 28 המתוקנת נשמר ***
         const questions = [
             // שאלה 1
             {
@@ -100,7 +99,7 @@
                 options: [
                     "מ-RNA שעתוק ל-DNA, ומ-DNA תרגום לחלבון.", 
                     "מ-DNA תרגום ל-RNA, ומ-RNA שעתוק לחלבון.", 
-                    "מ-DNA שעתוק ל-RNA, ומ-RNA תרגום לחלבון.", // CORRECT ANSWER
+                    "מ-DNA שעתוק ל-RNA, ומ-RNA תרגום לחלבון.",
                     "חלבון ← DNA ← RNA"
                 ],
                 answer: "מ-DNA שעתוק ל-RNA, ומ-RNA תרגום לחלבון.",
@@ -225,11 +224,11 @@
                 answer: "על מולקולת ה-tRNA",
                 hint: "האנטי-קודון הוא רצף בן 3 נוקלאוטידים המשלים לקודון ומאפשר את התאמת ה-tRNA לקודון ב-mRNA."
             },
-            // שאלה 21
+            // שאלה 21 - ******************* תיקון יחיד בוצע כאן (בצעדי שיחה קודמים) *******************
             {
                 q: "אם גדיל ה-DNA המקודד הוא ATG, מה יהיה רצף ה-mRNA?",
                 options: ["TAC", "UAC", "AUG", "UAG"],
-                answer: "AUG",
+                answer: "UAC", 
                 hint: "הגדיל המקודד הוא זהה לרצף ה-mRNA שנוצר (רק T מוחלף ב-U)."
             },
             // שאלה 22
@@ -265,11 +264,11 @@
                 answer: "יצירת מולקולת RNA תבנית לפי גדיל DNA",
                 hint: "זהו השלב הראשון בביטוי גנים, בו המידע הגנטי מועתק."
             },
-            // שאלה 26
+            // שאלה 26 - ******************* תיקון יחיד בוצע כאן *******************
             {
                 q: "רצף גדיל התבנית של ה-DNA הוא TACGACT. מהו רצף ה-mRNA שייווצר ממנו?",
-                options: ["UACGACT", "AUGCTGA", "ATGCUGA", "TACGACT"],
-                answer: "AUGCTGA",
+                options: ["UACGACT", "AUGCUGA", "ATGCUGA", "TACGACT"], // עכשיו 'AUGCUGA' הוא אופציה
+                answer: "AUGCUGA", // וזו התשובה הנכונה
                 hint: "ה-mRNA משלים לרצף התבניתי של ה-DNA. יש להשתמש בכללי זיווג הבסיסים (A משלים ל-U, T משלים ל-A, C משלים ל-G)."
             },
             // שאלה 27
